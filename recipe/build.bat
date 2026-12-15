@@ -2,7 +2,9 @@
 setlocal enabledelayedexpansion
 
 call yarn install --frozen-lockfile || exit /b 1
-call yarn run build || exit /b 1
+call yarn workspace @emscripten-forge/mambajs-core run build || exit /b 1
+call yarn workspace @emscripten-forge/mambajs run build || exit /b 1
+call yarn workspace @emscripten-forge/mambajs-cli run build || exit /b 1
 
 call npx esbuild packages/mambajs-cli/dist/index.js ^
   --bundle ^
