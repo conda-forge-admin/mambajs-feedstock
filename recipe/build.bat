@@ -6,7 +6,9 @@ call yarn workspace @emscripten-forge/mambajs-core run build || exit /b 1
 call yarn workspace @emscripten-forge/mambajs run build || exit /b 1
 call yarn workspace @emscripten-forge/mambajs-cli run build || exit /b 1
 
-call npx esbuild packages/mambajs-cli/dist/index.js ^
+rem Run the hoisted esbuild directly: on Windows, npx resolved the
+rem node_modules\.bin shim to a wrong path (missing work\node_modules).
+node node_modules\esbuild\bin\esbuild packages/mambajs-cli/dist/index.js ^
   --bundle ^
   --platform=node ^
   --outfile=mambajs.js || exit /b 1
