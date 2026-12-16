@@ -1,6 +1,13 @@
 set -euxo pipefail
 
-yarn install --immutable
+# Node 24 on macOS intermittently crashes yarn's fetch step ("EBADF: bad file
+# descriptor, close", libuv kqueue assertion); Node 26 is unaffected. Packages
+# fetched before the crash stay in the yarn cache, so a retry resumes.
+for attempt in 1 2 3; do
+  if yarn install --immutable; then break; fi
+  if [[ $attempt == 3 ]]; then exit 1; fi
+  echo "yarn install failed (attempt $attempt), retrying..." >&2
+done
 # Build the workspaces with yarn itself, in dependency order, instead of
 # `yarn run build` (lerna/nx): nx skips files ignored by the feedstock's
 # .gitignore, and the work dir lives under build_artifacts/, so lerna finds
