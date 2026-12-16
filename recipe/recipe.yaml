@@ -15,10 +15,10 @@ build:
 
 requirements:
   build:
-    - yarn =3
+    - yarn =4
     - nodejs
   host:
-    - yarn =3
+    - yarn =4
     - nodejs
   run:
     - nodejs

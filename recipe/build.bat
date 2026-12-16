@@ -1,20 +1,13 @@
 @echo on
 setlocal enabledelayedexpansion
 
-call yarn install --frozen-lockfile || exit /b 1
-call yarn workspace @emscripten-forge/mambajs-core run build || exit /b 1
-call yarn workspace @emscripten-forge/mambajs run build || exit /b 1
-call yarn workspace @emscripten-forge/mambajs-cli run build || exit /b 1
+call yarn install --immutable || exit /b 1
+rem See build.sh for why lerna is bypassed.
+call yarn workspaces foreach --all --topological run build || exit /b 1
 
-rem Run the hoisted esbuild directly: on Windows, npx resolved the
-rem node_modules\.bin shim to a wrong path (missing work\node_modules).
-node node_modules\esbuild\bin\esbuild packages/mambajs-cli/dist/index.js ^
-  --bundle ^
-  --platform=node ^
-  --outfile=mambajs.js || exit /b 1
-
+rem The CLI build already emits a self-contained node bundle.
 md %PREFIX%\Library\lib\mambajs
-copy mambajs.js %PREFIX%\Library\lib\mambajs\mambajs.js || exit /b 1
+copy packages\mambajs-cli\dist\index.js %PREFIX%\Library\lib\mambajs\mambajs.js || exit /b 1
 
 md %PREFIX%\Library\bin
 copy %RECIPE_DIR%\mambajs.cmd %PREFIX%\Library\bin\mambajs.cmd || exit /b 1
